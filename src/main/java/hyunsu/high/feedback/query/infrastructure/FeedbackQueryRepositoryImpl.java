@@ -1,0 +1,26 @@
+package hyunsu.high.feedback.query.infrastructure;
+
+import hyunsu.high.feedback.domain.Feedback;
+import hyunsu.high.feedback.query.application.exception.FeedbackNotFoundException;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.bson.types.ObjectId;
+import org.springframework.stereotype.Repository;
+
+@RequiredArgsConstructor
+@Repository
+public class FeedbackQueryRepositoryImpl implements FeedbackQueryRepository {
+  private final FeedbackQueryMongoRepository feedbackQueryMongoRepository;
+
+  @Override
+  public Feedback findById(ObjectId feedbackId) {
+    return feedbackQueryMongoRepository
+        .findById(feedbackId)
+        .orElseThrow(FeedbackNotFoundException::new);
+  }
+
+  @Override
+  public List<Feedback> findRecentFeedback(ObjectId userId) {
+    return feedbackQueryMongoRepository.findByUserIdOrderByCreatedAtDesc(userId);
+  }
+}
